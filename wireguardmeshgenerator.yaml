@@ -14,6 +14,8 @@ hosts:
       ip: 192.168.2.130
       ipv6: fd42:beef:cafe:2::130
     exclude_peers:
+    - pi2
+    - pi3
     - earth
     - pixel7pro
     - freebsd
@@ -33,6 +35,8 @@ hosts:
       ip: 192.168.2.131
       ipv6: fd42:beef:cafe:2::131
     exclude_peers:
+    - pi2
+    - pi3
     - earth
     - pixel7pro
     - freebsd
@@ -52,6 +56,8 @@ hosts:
       ip: 192.168.2.132
       ipv6: fd42:beef:cafe:2::132
     exclude_peers:
+    - pi2
+    - pi3
     - earth
     - pixel7pro
     - freebsd
@@ -71,6 +77,8 @@ hosts:
       ip: 192.168.2.133
       ipv6: fd42:beef:cafe:2::133
     exclude_peers:
+    - pi2
+    - pi3
     - earth
     - pixel7pro
     - freebsd
@@ -90,6 +98,8 @@ hosts:
       ip: 192.168.2.120
       ipv6: fd42:beef:cafe:2::120
     exclude_peers:
+    - pi2
+    - pi3
     - earth
     - pixel7pro
     - freebsd
@@ -109,6 +119,8 @@ hosts:
       ip: 192.168.2.121
       ipv6: fd42:beef:cafe:2::121
     exclude_peers:
+    - pi2
+    - pi3
     - earth
     - pixel7pro
     - freebsd
@@ -128,6 +140,8 @@ hosts:
       ip: 192.168.2.122
       ipv6: fd42:beef:cafe:2::122
     exclude_peers:
+    - pi2
+    - pi3
     - earth
     - pixel7pro
     - freebsd
@@ -181,6 +195,8 @@ hosts:
       ip: 192.168.2.200
       ipv6: fd42:beef:cafe:2::200
     exclude_peers:
+    - pi2
+    - pi3
     - f0
     - f1
     - f2
@@ -197,6 +213,8 @@ hosts:
       ip: 192.168.2.205
       ipv6: fd42:beef:cafe:2::205
     exclude_peers:
+    - pi2
+    - pi3
     - f0
     - f1
     - f2
@@ -219,6 +237,8 @@ hosts:
       ip: 192.168.2.201
       ipv6: fd42:beef:cafe:2::201
     exclude_peers:
+    - pi2
+    - pi3
     - f0
     - f1
     - f2
@@ -235,6 +255,8 @@ hosts:
       ip: 192.168.2.202
       ipv6: fd42:beef:cafe:2::202
     exclude_peers:
+    - pi2
+    - pi3
     - f0
     - f1
     - f2
@@ -261,6 +283,8 @@ hosts:
       ip: 192.168.2.203
       ipv6: fd42:beef:cafe:2::203
     exclude_peers:
+    - pi2
+    - pi3
     - f0
     - f1
     - f2
@@ -292,6 +316,8 @@ hosts:
       ip: 192.168.2.204
       ipv6: fd42:beef:cafe:2::204
     exclude_peers:
+    - pi2
+    - pi3
     - f0
     - f1
     - f2
@@ -322,6 +348,8 @@ hosts:
       ip: 192.168.2.123
       ipv6: fd42:beef:cafe:2::123
     exclude_peers:
+    - pi2
+    - pi3
     - f0
     - f1
     - f2
@@ -335,6 +363,80 @@ hosts:
     - pi0
     - pi1
     - uranus
+  pi2:
+    # Rocky Linux like r0-r2, but administered as paul with sudo. Gateway-only:
+    # the frontends read its status file over wg0. Every other host excludes
+    # pi2 and pi3; keep this symmetric.
+    # --install only reloads the tunnel. Before the first start that reload
+    # fails, and --install can still exit 0 (its remote script ends in rm),
+    # so compare the installed file's hash. The first start is gonf's
+    # rocky_mesh_service in conf, which loads wg0's firewalld zone first.
+    os: Linux
+    ssh:
+      user: paul
+      conf_dir: /etc/wireguard
+      sudo_cmd: sudo
+      reload_cmd: systemctl reload wg-quick@wg0.service
+    lan:
+      domain: lan.buetow.org
+      ip: 10.20.0.127
+    wg0:
+      domain: wg0.wan.buetow.org
+      ip: 192.168.2.206
+      ipv6: fd42:beef:cafe:2::206
+    exclude_peers:
+    - f0
+    - f1
+    - f2
+    - f3
+    - r0
+    - r1
+    - r2
+    - earth
+    - pixel7pro
+    - freebsd
+    - pi0
+    - pi1
+    - uranus
+    - rocky
+    - pi3
+  pi3:
+    # Rocky Linux like r0-r2, but administered as paul with sudo. Gateway-only:
+    # the frontends read its status file over wg0. Every other host excludes
+    # pi2 and pi3; keep this symmetric.
+    # --install only reloads the tunnel. Before the first start that reload
+    # fails, and --install can still exit 0 (its remote script ends in rm),
+    # so compare the installed file's hash. The first start is gonf's
+    # rocky_mesh_service in conf, which loads wg0's firewalld zone first.
+    os: Linux
+    ssh:
+      user: paul
+      conf_dir: /etc/wireguard
+      sudo_cmd: sudo
+      reload_cmd: systemctl reload wg-quick@wg0.service
+    lan:
+      domain: lan.buetow.org
+      ip: 10.20.0.128
+    wg0:
+      domain: wg0.wan.buetow.org
+      ip: 192.168.2.207
+      ipv6: fd42:beef:cafe:2::207
+    exclude_peers:
+    - f0
+    - f1
+    - f2
+    - f3
+    - r0
+    - r1
+    - r2
+    - earth
+    - pixel7pro
+    - freebsd
+    - pi0
+    - pi1
+    - uranus
+    - rocky
+    - pi2
 # Hub-and-spoke access VPNs. They are separate from the wg0 mesh above: own
 # keys under keys/<network>/<host>/, own subnet and port, no PSKs, and
 # --install never touches them (see README.md).
