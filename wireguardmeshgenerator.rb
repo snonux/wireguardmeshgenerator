@@ -534,21 +534,6 @@ AccessNetworkConfig = Struct.new(:name, :network) do
     end
     raise "#{name}: #{client} must be Linux or carry public_key" unless data['os'] == 'Linux'
     raise "#{name}: #{client} needs a non-empty routes list" unless data['routes'].is_a?(Array) && !data['routes'].empty?
-
-    validate_policy_routes!(client, data['policy_routes']) if data.key?('policy_routes')
-  end
-
-  # policy_routes: IPv4 /32 destinations that only some TCP ports reach
-  # through the tunnel (see policy_route_hooks).
-  def validate_policy_routes!(client, policy)
-    where = "#{name}: #{client} policy_routes"
-    raise "#{where} needs a mapping" unless policy.is_a?(Hash)
-    raise "#{where} needs integer table and priority" unless policy['table'].is_a?(Integer) && policy['priority'].is_a?(Integer)
-    raise "#{where} supports only proto tcp" unless policy['proto'] == 'tcp'
-
-    ports, to = policy['ports'], policy['to']
-    raise "#{where} needs ports 1-65535" unless ports.is_a?(Array) && !ports.empty? && ports.all? { (1..65_535).cover?(_1) }
-    raise "#{where} needs IPv4 /32 destinations" unless to.is_a?(Array) && !to.empty? && to.all? { _1.to_s.match?(%r{\A\d+\.\d+\.\d+\.\d+/32\z}) }
   end
 
   def client_pub(client, data) = data['public_key'] || keytool(client).pub
@@ -568,37 +553,15 @@ AccessNetworkConfig = Struct.new(:name, :network) do
     CONF
   end
 
-  # wg-quick config: the hub is the only peer and carries the client's routes
-  # and policy_routes destinations.
+  # wg-quick config: the hub is the only peer and carries the client's routes.
   def client_conf(client, data)
-    policy = data['policy_routes']
-    allowed = data['routes'] + (policy ? policy['to'] : [])
     lines = ['[Interface]', "Address = #{data['ip']}/32",
-             "PrivateKey = #{keytool(client).priv}"]
-    lines += policy_route_hooks(policy) if policy
-    lines += ['', '[Peer]', "PublicKey = #{keytool(hub['host']).pub}",
-              "Endpoint = #{hub['endpoint']}:#{hub['port']}",
-              "AllowedIPs = #{allowed.join(', ')}"]
+             "PrivateKey = #{keytool(client).priv}", '',
+             '[Peer]', "PublicKey = #{keytool(hub['host']).pub}",
+             "Endpoint = #{hub['endpoint']}:#{hub['port']}",
+             "AllowedIPs = #{data['routes'].join(', ')}"]
     lines << "PersistentKeepalive = #{data['keepalive']}" if data['keepalive']
     "#{lines.join("\n")}\n"
-  end
-
-  # policy_routes destinations are in AllowedIPs (WireGuard's cryptokey
-  # routing needs them both ways), so wg-quick first routes them in the main
-  # table. PostUp moves each route into its own table, which only the
-  # proto/port rules select: every other flow to those addresses keeps the
-  # normal uplink. Each rule add is preceded by a tolerant delete, so a rule
-  # left behind by an unclean stop cannot fail PostUp (wg-quick would then
-  # tear the whole interface down); PostDown removes the rules, the table's
-  # routes go with the interface.
-  def policy_route_hooks(policy)
-    table, pref = policy['table'], policy['priority']
-    rules = policy['to'].product(policy['ports']).map do |cidr, port|
-      "pref #{pref} to #{cidr} ipproto #{policy['proto']} dport #{port} table #{table}"
-    end
-    policy['to'].map { "PostUp = ip -4 route del #{_1} dev %i table main; ip -4 route add #{_1} dev %i table #{table}" } +
-      rules.map { "PostUp = ip -4 rule del #{_1} 2>/dev/null || true; ip -4 rule add #{_1}" } +
-      rules.map { "PostDown = ip -4 rule del #{_1} || true" }
   end
 
   # Configs hold private keys, so they are written owner-only.
