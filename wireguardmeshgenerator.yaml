@@ -466,6 +466,26 @@ access_networks:
         - 10.30.0.28/32
         - 10.30.0.29/32
         - 10.99.0.1/32
+        # conf 4t4 (for or4, the Gogios page): TCP 80/443 to the public
+        # frontends (blowfish, fishfinger) goes through home, so it leaves
+        # via triggerfish's igc0 NAT with the home's public IPv4; the router
+        # passes exactly these flows (conf gonf/triggerfish wg2web.go).
+        # Policy routing, not plain routes: SSH (port 2), the wg0 endpoints
+        # (UDP) and other ports on the same addresses keep the normal uplink.
+        # Priority 32765 is where wg-quick puts wg0's full-tunnel rules
+        # (auto-numbered below the first non-zero rule; the kernel appends a
+        # rule after others of equal priority), so with earth's wg0 full
+        # tunnel up, wg0 still wins in either start order. IPv4 only: wg2
+        # has no IPv6. Away from home (no wg2 handshake) these flows are
+        # dropped unless wg0 is up or wg2 is stopped.
+        policy_routes:
+          table: 51822
+          priority: 32765
+          proto: tcp
+          ports: [80, 443]
+          to:
+          - 23.88.35.144/32
+          - 46.23.94.99/32
       pixel7pro:
         # Public-only peer: its private key exists only on the phone (it is
         # not the wg0 pixel7pro key), so no client config is generated.
