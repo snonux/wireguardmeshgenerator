@@ -17,6 +17,7 @@ hosts:
     - pi2
     - pi3
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - uranus
@@ -38,6 +39,7 @@ hosts:
     - pi2
     - pi3
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - uranus
@@ -59,6 +61,7 @@ hosts:
     - pi2
     - pi3
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - uranus
@@ -80,6 +83,7 @@ hosts:
     - pi2
     - pi3
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - uranus
@@ -101,6 +105,7 @@ hosts:
     - pi2
     - pi3
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - uranus
@@ -122,6 +127,7 @@ hosts:
     - pi2
     - pi3
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - uranus
@@ -143,6 +149,7 @@ hosts:
     - pi2
     - pi3
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - uranus
@@ -206,6 +213,29 @@ hosts:
     - pixel7pro
     - freebsd
     - uranus
+    - zen
+  zen:
+    os: Linux
+    # zen is the second roaming Fedora laptop, set up like earth: behind NAT,
+    # reachable from the infra hosts through fishfinger (see earth above).
+    reachable_via: fishfinger
+    wg0:
+      domain: wg0.wan.buetow.org
+      ip: 192.168.2.208
+      ipv6: fd42:beef:cafe:2::208
+    exclude_peers:
+    - pi2
+    - pi3
+    - f0
+    - f1
+    - f2
+    - r0
+    - r1
+    - r2
+    - earth
+    - pixel7pro
+    - freebsd
+    - uranus
   uranus:
     os: Linux
     wg0:
@@ -222,6 +252,7 @@ hosts:
     - r1
     - r2
     - earth
+    - zen
     - pixel7pro
     - freebsd
   pixel7pro:
@@ -246,6 +277,7 @@ hosts:
     - r1
     - r2
     - earth
+    - zen
     - freebsd
     - uranus
   freebsd:
@@ -264,6 +296,7 @@ hosts:
     - r1
     - r2
     - earth
+    - zen
     - pixel7pro
     - uranus
     gateway: false
@@ -293,6 +326,7 @@ hosts:
     - r1
     - r2
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - pi1
@@ -326,6 +360,7 @@ hosts:
     - r1
     - r2
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - pi0
@@ -358,6 +393,7 @@ hosts:
     - r1
     - r2
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - pi0
@@ -393,6 +429,7 @@ hosts:
     - r1
     - r2
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - pi0
@@ -430,6 +467,7 @@ hosts:
     - r1
     - r2
     - earth
+    - zen
     - pixel7pro
     - freebsd
     - pi0
