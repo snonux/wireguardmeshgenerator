@@ -504,6 +504,17 @@ access_networks:
         - 10.30.0.28/32
         - 10.30.0.29/32
         - 10.99.0.1/32
+      zen:
+        # Second roaming laptop, set up like earth (2026-12-06): same routes;
+        # the router PF and the lab's host guards admit it next to earth.
+        os: Linux
+        ip: 10.99.0.4
+        keepalive: 25
+        routes:
+        - 10.20.0.0/24
+        - 10.30.0.28/32
+        - 10.30.0.29/32
+        - 10.99.0.1/32
       pixel7pro:
         # Public-only peer: its private key exists only on the phone (it is
         # not the wg0 pixel7pro key), so no client config is generated.
