@@ -496,13 +496,15 @@ access_networks:
         os: Linux
         ip: 10.99.0.2
         keepalive: 25
-        # Prefixes earth routes into wg2 (lab, Shelly plugs, the hub itself).
-        # The stale 192.168.11.140-143 routes (no router PF rule matched them)
-        # were dropped on 2026-11-14 at the user's request.
+        # Prefixes earth routes into wg2 (lab, Shelly plugs, the indoor
+        # camera's web UI on 10.40.0.15, the hub itself). The stale
+        # 192.168.11.140-143 routes (no router PF rule matched them) were
+        # dropped on 2026-11-14 at the user's request.
         routes:
         - 10.20.0.0/24
         - 10.30.0.28/32
         - 10.30.0.29/32
+        - 10.40.0.15/32
         - 10.99.0.1/32
       zen:
         # Second roaming laptop, set up like earth (2026-12-06): same routes;
@@ -514,6 +516,7 @@ access_networks:
         - 10.20.0.0/24
         - 10.30.0.28/32
         - 10.30.0.29/32
+        - 10.40.0.15/32
         - 10.99.0.1/32
       pixel7pro:
         # Public-only peer: its private key exists only on the phone (it is
