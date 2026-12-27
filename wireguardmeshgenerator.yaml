@@ -202,14 +202,18 @@ hosts:
       ip: 192.168.2.200
       ipv6: fd42:beef:cafe:2::200
     exclude_peers:
+    - pi0
+    - pi1
     - pi2
     - pi3
     - f0
     - f1
     - f2
+    - f3
     - r0
     - r1
     - r2
+    - rocky
     - pixel7pro
     - freebsd
     - uranus
@@ -224,14 +228,18 @@ hosts:
       ip: 192.168.2.208
       ipv6: fd42:beef:cafe:2::208
     exclude_peers:
+    - pi0
+    - pi1
     - pi2
     - pi3
     - f0
     - f1
     - f2
+    - f3
     - r0
     - r1
     - r2
+    - rocky
     - earth
     - pixel7pro
     - freebsd
