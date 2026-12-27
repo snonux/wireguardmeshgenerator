@@ -43,6 +43,8 @@ hosts:
     - pixel7pro
     - freebsd
     - uranus
+  # f2 was removed from the k3s cluster on 2026-12-25 due to a hardware defect
+  # (r2 runs on f3). Drop it here once nothing on it is needed any more.
   f2:
     os: FreeBSD
     ssh:
